@@ -257,7 +257,7 @@ def faq_obj() -> dict:
 
 # ---------------------------------------------------------------- html processing
 
-URL_RE = re.compile(r"""https?://[^\s<>"'，。；、）】]+""")
+URL_RE = re.compile(r"""https?://[^\s<>"'，。；、）】]+|(?:static|www)\.cninfo\.com\.cn/[^\s<>"'，。；、）】]+""")
 _URL_TRAIL = "。，、；：.,;:!?)）】」』”’"
 
 
@@ -286,7 +286,8 @@ def linkify_bare_urls(body_html: str) -> str:
                 if not raw or raw.endswith("://"):
                     return m.group(0)
                 url = html.unescape(raw)
-                h = html.escape(url, quote=True)
+                href = url if url.startswith(("http://", "https://")) else "https://" + url
+                h = html.escape(href, quote=True)
                 return f'<a href="{h}">{raw}</a>{trail}'
             out.append(URL_RE.sub(repl, part))
     return "".join(out)
@@ -339,6 +340,32 @@ def postprocess_html(body_html: str, *, first_image_eager: bool = True) -> tuple
     return body_html, images
 
 
+def normalize_markdown(text: str) -> str:
+    """补空行：标题/表格/列表前若没有空行，Python-Markdown 不会按块解析。"""
+    out: list[str] = []
+    fence = False
+    list_st = re.compile(r"^(?:[-*+]\s|\d+\.\s)")
+    for line in text.splitlines():
+        st = line.strip()
+        if st.startswith("```"):
+            fence = not fence
+            out.append(line)
+            continue
+        if not fence and st:
+            prev = out[-1].strip() if out else ""
+            if prev:
+                if st.startswith("|") and not prev.startswith("|"):
+                    out.append("")
+                elif st.startswith("#"):
+                    out.append("")
+                elif list_st.match(st) and not list_st.match(prev):
+                    out.append("")
+                elif prev.startswith("|") and not st.startswith("|"):
+                    out.append("")
+        out.append(line)
+    return "\n".join(out)
+
+
 def parse_issue(path: Path) -> dict:
     text = path.read_text(encoding="utf-8").strip("\n")
     lines = text.splitlines()
@@ -375,8 +402,8 @@ def parse_issue(path: Path) -> dict:
     body_lines = lines[date_idx + 1:]
     if meta_idx is not None:
         body_lines = lines[date_idx + 1:meta_idx] + lines[meta_idx + 1:]
-    body = "\n".join(body_lines).strip("\n")
-    body_html, images = postprocess_html(markdown.markdown(body, extensions=["extra", "sane_lists"]))
+    body = normalize_markdown("\n".join(body_lines).strip("\n"))
+    body_html, images = postprocess_html(markdown.markdown(body, extensions=["extra", "sane_lists", "nl2br"]))
     return {
         "path": path,
         "number": number,

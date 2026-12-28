@@ -85,5 +85,14 @@ T 风险：稀土价格下跌会冲击库存和利润；四家分离企业若出
 | PS 1.51倍 | 13.2%（1.22/2.71/4.33） | 40.2%（0.75/1.64/4.33） | 37.4%（0.75/1.68/4.33） | 20.8%（0.75/2.38/6.34） |
 结论：按自己的长历史，PE、PB、PS都在较低区，当前相对历史“偏低”；但与同行同日估值的可核实可比数据未查到，不能声称比同行便宜。PE低尤其可能是“周期陷阱”（稀土涨价时利润冲高、倍数暂时变低）。眼下PB和PS也偏低，说明不只是利润分母的幻觉；但拟出售冶炼厂将改变未来营收和利润分母，交割后必须重算，低分位不等于低风险。[来源：东方财富历史估值、公司2026-12-23公告]
 
-来源索引：公司2025年度报告 https://np-cnotice-stock.eastmoney.com/api/content/ann?art_code=AN202604291821752475&client_source=web&page_index=1 ；公司2026年三季报 https://np-cnotice-stock.eastmoney.com/api/content/ann?art_code=AN202610301831232250&client_source=web&page_index=1 ；股权转让补充协议公告 https://static.cninfo.com.cn/finalpage/2026-12-23/1225739736.PDF ；东方财富F10财务、资产负债表、主营构成及RPT_VALUEANALYSIS_DET接口（代码600392.SH）；USGS《Mineral Commodity Summaries 2026: Rare Earths》https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths.pdf ；智研咨询2026-09-06行业样本比较 https://www.chyxx.com/industry/1279261.html 。公告是公司披露；行业样本是第三方统计；分析判断已在文中单独说明。
+**来源索引**
+
+- 公司2025年度报告 https://np-cnotice-stock.eastmoney.com/api/content/ann?art_code=AN202604291821752475&client_source=web&page_index=1
+- 公司2026年三季报 https://np-cnotice-stock.eastmoney.com/api/content/ann?art_code=AN202610301831232250&client_source=web&page_index=1
+- 股权转让补充协议公告 https://static.cninfo.com.cn/finalpage/2026-12-23/1225739736.PDF
+- 东方财富F10财务、资产负债表、主营构成及RPT_VALUEANALYSIS_DET接口（代码600392.SH）
+- USGS《Mineral Commodity Summaries 2026: Rare Earths》https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths.pdf
+- 智研咨询2026-09-06行业样本比较 https://www.chyxx.com/industry/1279261.html 。公告是公司披露
+- 行业样本是第三方统计
+- 分析判断已在文中单独说明。
 不构成投资建议。
