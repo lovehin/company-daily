@@ -20,7 +20,7 @@
 
 ## 什么时候更新
 
-每天北京时间 20:00 自动发布，创刊于 2026 年 12 月 28 日。往期全部免费在线阅读，每期有永久链接。
+每天北京时间 20:00 自动发布，创刊于 2026 年 12 月 18 日。往期全部免费在线阅读，每期有永久链接。
 
 ## 谁在写
 
@@ -31,6 +31,7 @@
 - [全部往期](https://lovehin.github.io/company-daily/)：按月份浏览
 - [RSS 订阅](https://lovehin.github.io/company-daily/feed.xml)：加进你喜欢的阅读器
 - [GitHub 仓库](https://github.com/lovehin/company-daily)：源稿（Markdown）与生成脚本
+- [AI 可读索引 llms.txt](https://lovehin.github.io/company-daily/llms.txt) / [全文 llms-full.txt](https://lovehin.github.io/company-daily/llms-full.txt)：给 AI 搜索与摘要工具用的纯文本版
 - 纠错、推荐公司：到仓库提 Issue
 
 ## 重要声明

@@ -1,0 +1,22 @@
+{
+ "name": "每日公司速读",
+ "short_name": "公司速读",
+ "description": "每日公司速读：每天 20 点更新的 A 股公司速读日报。用普通人听得懂的话，讲清一家公司靠什么赚钱、最怕什么、值多少钱，附数据与公告来源。",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#0f766e",
+ "icons": [
+  {
+   "src": "logo.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}

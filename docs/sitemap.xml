@@ -1,75 +1,89 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>https://lovehin.github.io/company-daily/</loc><lastmod>2026-12-28</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://lovehin.github.io/company-daily/</loc><lastmod>2026-12-28</lastmod><changefreq>daily</changefreq><priority>1.0</priority><image:image><image:loc>https://lovehin.github.io/company-daily/og/site.jpg</image:loc><image:title>每日公司速读</image:title></image:image></url>
   <url><loc>https://lovehin.github.io/company-daily/about.html</loc><lastmod>2026-12-28</lastmod><priority>0.6</priority></url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-014.html</loc>
     <lastmod>2026-12-28</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-014.jpg</image:loc><image:title>每日公司速读（第 14 期）：格尔软件（603232）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-013.html</loc>
     <lastmod>2026-12-27</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-013.jpg</image:loc><image:title>每日公司速读（第 13 期）：浙江东方（600120）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-012.html</loc>
     <lastmod>2026-12-26</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-012.jpg</image:loc><image:title>每日公司速读（第 12 期）：启明星辰（002439）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-011.html</loc>
     <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-011.jpg</image:loc><image:title>每日公司速读（第 11 期）：盛和资源（600392）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-010.html</loc>
     <lastmod>2026-12-24</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-010.jpg</image:loc><image:title>每日公司速读（第 10 期）：秦川机床（000837）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-009.html</loc>
     <lastmod>2026-12-23</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-009.jpg</image:loc><image:title>每日公司速读（第 9 期）：证通电子（002197）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-008.html</loc>
     <lastmod>2026-12-22</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-008.jpg</image:loc><image:title>每日公司速读（第 8 期）：常山北明（000158）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-007.html</loc>
     <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-007.jpg</image:loc><image:title>每日公司速读（第 7 期）：利欧股份（002131）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-006.html</loc>
     <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-006.jpg</image:loc><image:title>每日公司速读（第 6 期）：三六零（601360）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-005.html</loc>
     <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-005.jpg</image:loc><image:title>每日公司速读（第 5 期）：峨眉山A（000888）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-004.html</loc>
     <lastmod>2026-12-20</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-004.jpg</image:loc><image:title>每日公司速读（第 4 期）：露笑科技（002617）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-003.html</loc>
     <lastmod>2026-12-19</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-003.jpg</image:loc><image:title>每日公司速读（第 3 期）：江淮汽车（600418）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-002.html</loc>
     <lastmod>2026-12-18</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-002.jpg</image:loc><image:title>每日公司速读（第 2 期）：巨轮智能（002031）</image:title></image:image>
   </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-001.html</loc>
     <lastmod>2026-12-18</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-001.jpg</image:loc><image:title>每日公司速读（第 1 期）：九阳股份（002242）</image:title></image:image>
   </url>
 </urlset>

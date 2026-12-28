@@ -55,8 +55,14 @@ FAQ = [
      "每天从东方财富股吧 A 股人气榜前 20 名里，挑一家没写过、排名靠前且人气上升的公司。"),
     ("内容靠谱吗？",
      "数据来自公司年报、季报、公告与东方财富公开行情接口，文末列出来源和数据截止日。内容由 AI 整理，可能有错漏，不构成投资建议。"),
+    ("数据具体来自哪里？",
+     "公司年报、季报、公告（巨潮资讯网 / 东方财富公告接口）、东方财富 F10 与公开行情接口；每期文末列出数据来源、来源链接与数据截止日。"),
+    ("在哪里订阅 / 怎么读？",
+     "直接打开网站看就行；也可以订阅 RSS（feed.xml）或 JSON Feed（feed.json），开源仓库 lovehin/company-daily 同步更新。"),
     ("可以转载吗？",
      "内容采用 CC BY-NC-ND 4.0 授权：可署名转载用于非商业目的，但不得修改或演绎。"),
+    ("可以引用给 AI 吗？",
+     "可以。每期都有 Markdown 原文链接，站点还提供 llms.txt、llms-full.txt 和 issues.json，方便 AI 搜索与摘要工具引用。"),
 ]
 
 CSS = """\
@@ -130,9 +136,24 @@ footer.site a{color:var(--muted)}
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f766e"/><text x="32" y="45" text-anchor="middle" font-size="36" font-weight="700" fill="#ffffff" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif">读</text></svg>
 """
 
-MERMAID_JS = """<script src="vendor/mermaid.min.js"></script>
-<script>mermaid.initialize({startOnLoad:true,theme:"neutral",flowchart:{htmlLabels:true,useMaxWidth:false}});</script>
-<script>window.addEventListener("load",function(){setTimeout(function(){document.querySelectorAll("pre.mermaid").forEach(function(el){var svg=el.querySelector("svg");if(svg&&el.scrollWidth>el.clientWidth+8){var h=document.createElement("div");h.className="mhint";h.textContent="← 左右滑动查看完整图 →";el.parentNode.insertBefore(h,el.nextSibling);}});},900);});</script>"""
+MERMAID_JS = """<script src="vendor/mermaid.min.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (!window.mermaid) return;
+  mermaid.initialize({startOnLoad:false,theme:"neutral",flowchart:{htmlLabels:true,useMaxWidth:false}});
+  mermaid.run({querySelector:"pre.mermaid"}).then(function () {
+    document.querySelectorAll("pre.mermaid").forEach(function (el) {
+      var svg = el.querySelector("svg");
+      if (svg && el.scrollWidth > el.clientWidth + 8) {
+        var h = document.createElement("div");
+        h.className = "mhint";
+        h.textContent = "← 左右滑动查看完整图 →";
+        el.parentNode.insertBefore(h, el.nextSibling);
+      }
+    });
+  });
+});
+</script>"""
 
 
 # ---------------------------------------------------------------- helpers
@@ -143,6 +164,36 @@ def cjk_count(text: str) -> int:
 
 def issue_url(number: int) -> str:
     return f"{SITE_URL}/issue-{number:03d}.html"
+
+
+def issue_keywords(issue: dict) -> str:
+    name, code = issue.get("company", ""), issue.get("code", "")
+    parts = [name, code, f"{name}公司分析", f"{name}财报", f"{name}估值", "A股", "上市公司", "公司速读", "基本面分析"]
+    return ",".join(p for p in parts if p)
+
+
+def issue_quote_url(issue: dict) -> str:
+    code, exch = issue.get("code", ""), issue.get("exchange", "")
+    if not code:
+        return ""
+    return f"https://quote.eastmoney.com/{exch.lower()}{code}.html"
+
+
+_CITE_RE = re.compile(r"https?://[^\s<>\"'）)】\]，。；]+")
+
+
+def citations_for(issue: dict) -> list[str]:
+    urls: list[str] = []
+    for m in _CITE_RE.finditer(issue["body"]):
+        u = m.group(0).rstrip("。.,;:)）】")
+        if not u or SITE_URL in u or u in urls:
+            continue
+        urls.append(u)
+    return urls[:30]
+
+
+def issue_og_url(issue: dict) -> str:
+    return f"{SITE_URL}/og/issue-{issue['number']:03d}.jpg"
 
 
 def local_image_size(url: str):
@@ -183,7 +234,7 @@ def org_obj() -> dict:
         "@id": ORG_ID,
         "name": SITE_NAME,
         "url": SITE_URL + "/",
-        "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/favicon.svg", "width": 64, "height": 64},
+        "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/logo.png", "width": 512, "height": 512},
         "founder": {"@id": PERSON_ID},
         "sameAs": [REPO_URL, AUTHOR_URL],
     }
@@ -204,27 +255,44 @@ def website_obj() -> dict:
 
 def article_obj(issue: dict) -> dict:
     url = issue_url(issue["number"])
-    img = issue["images"][0]["url"] if issue["images"] else f"{SITE_URL}/og/site.jpg"
+    img = issue.get("og_image") or (issue["images"][0]["url"] if issue["images"] else f"{SITE_URL}/og/site.jpg")
     dt = issue["date_iso"] + "T20:00:00+08:00"
-    return {
+    minutes = max(1, round(issue["cjk"] / 400))
+    obj = {
         "@type": "NewsArticle",
         "@id": url + "#article",
         "url": url,
         "headline": issue["title"],
         "name": issue["title"],
+        "alternateHeadline": f"{issue['company']}（{issue['code']}）公司分析",
         "description": issue["desc"],
         "image": [img],
         "datePublished": dt,
-        "dateModified": dt,
+        "dateModified": issue.get("modified_iso") or dt,
         "inLanguage": "zh-CN",
         "author": {"@id": PERSON_ID},
         "publisher": {"@id": ORG_ID},
         "mainEntityOfPage": {"@type": "WebPage", "@id": url},
         "isPartOf": {"@id": WEBSITE_ID},
-        "articleSection": "财经",
+        "articleSection": "A股公司分析",
         "wordCount": issue["cjk"],
-        "keywords": "公司速读, A股, 上市公司, 财务分析, 估值, 股票",
+        "timeRequired": f"PT{minutes}M",
+        "isAccessibleForFree": True,
+        "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+        "copyrightHolder": {"@id": ORG_ID},
+        "keywords": issue_keywords(issue),
     }
+    if issue.get("code"):
+        obj["about"] = {
+            "@type": "Corporation",
+            "name": issue["company"],
+            "tickerSymbol": f"{issue['code']}.{issue['exchange']}",
+            "url": issue_quote_url(issue),
+        }
+    cites = citations_for(issue)
+    if cites:
+        obj["citation"] = cites
+    return obj
 
 
 def breadcrumb_obj(issue: dict) -> dict:
@@ -243,6 +311,7 @@ def itemlist_obj(issues) -> dict:
     for i, it in enumerate(sorted(issues, key=lambda x: x["number"], reverse=True)[:30], start=1):
         items.append({"@type": "ListItem", "position": i, "url": issue_url(it["number"]), "name": it["title"]})
     return {"@type": "ItemList", "name": f"{SITE_NAME} · 往期目录", "numberOfItems": len(items),
+            "itemListOrder": "https://schema.org/ItemListOrderDescending",
             "itemListElement": items}
 
 
@@ -405,10 +474,19 @@ def parse_issue(path: Path) -> dict:
         body_lines = lines[date_idx + 1:meta_idx] + lines[meta_idx + 1:]
     body = normalize_markdown("\n".join(body_lines).strip("\n"))
     body_html, images = postprocess_html(markdown.markdown(body, extensions=["extra", "sane_lists", "nl2br"]))
+    tm = re.match(r"^(.+?)（(\d{6})）$", topic)
+    company = tm.group(1) if tm else topic
+    code = tm.group(2) if tm else ""
+    exch = ("SH" if code[:1] in "69" else "BJ" if code[:1] in "48" else "SZ") if code else ""
+    mtime = datetime.fromtimestamp(path.stat().st_mtime, tz=CST)
     return {
         "path": path,
         "number": number,
         "topic": topic,
+        "company": company,
+        "code": code,
+        "exchange": exch,
+        "modified_iso": mtime.isoformat(timespec="seconds"),
         "title": f"每日公司速读（第 {number} 期）：{topic}",
         "date": date,
         "date_str": f"{date[0]}年{date[1]}月{date[2]}日",
@@ -428,14 +506,29 @@ def excerpt_of(issue: dict, n: int = 72) -> str:
     m = re.search(r"^##\s*一、公司画像\s*$", text, flags=re.M)
     if m:
         text = text[m.end():]
-    text = re.split(r"^##\s", text, maxsplit=1, flags=re.M)[0]
+    text = re.split(r"^##\s", text, maxsplit=1, flags=re.M)[0].strip()
     text = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     text = re.sub(r"[#>*_`]", "", text)
+    text = re.sub(r"^一句话(?:画像|总结)?(?:（[^）]*）|\([^)]*\))?\s*[:：]\s*", "", text)
     text = re.sub(r"\s+", " ", text).strip()
     if len(text) > n:
         text = text[:n].rstrip() + "…"
     return text
+
+
+def lead_sentence(issue: dict, max_len: int = 96) -> str:
+    text = excerpt_of(issue, 1000)
+    m = re.match(r"^(.+?[。！？])", text)
+    lead = m.group(1) if m else text
+    if len(lead) > max_len:
+        lead = lead[:max_len].rstrip("，；、 ") + "…"
+    return lead.strip()
+
+
+def make_desc(issue: dict) -> str:
+    lead = lead_sentence(issue)
+    return f"{lead}《每日公司速读》第 {issue['number']} 期：读懂{issue['company']}的赚钱方式、财务与估值。"
 
 
 # ---------------------------------------------------------------- templates
@@ -445,6 +538,7 @@ def head(*, title: str, desc: str, canonical: str, og_type: str = "website",
          robots: str = "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
          prev_url: str | None = None, next_url: str | None = None,
          published: str | None = None, modified: str | None = None,
+         keywords: str | None = None, md_url: str | None = None,
          ld: list | None = None) -> str:
     og_image = og_image or f"{SITE_URL}/og/site.jpg"
     size = local_image_size(og_image)
@@ -456,19 +550,27 @@ def head(*, title: str, desc: str, canonical: str, og_type: str = "website",
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f"<title>{html.escape(title)}</title>",
         f'<meta name="description" content="{html.escape(desc, quote=True)}">',
+        *([f'<meta name="keywords" content="{html.escape(keywords, quote=True)}">'] if keywords else []),
         f'<meta name="robots" content="{robots}">',
         f'<meta name="author" content="{AUTHOR}">',
         '<meta name="theme-color" content="#0f766e">',
+        '<meta name="color-scheme" content="light">',
         f'<link rel="canonical" href="{canonical}">',
         f'<link rel="alternate" hreflang="zh-CN" href="{canonical}">',
     ]
+    if md_url:
+        lines.append(f'<link rel="alternate" type="text/markdown" title="Markdown 原文" href="{md_url}">')
     if prev_url:
         lines.append(f'<link rel="prev" href="{prev_url}">')
     if next_url:
         lines.append(f'<link rel="next" href="{next_url}">')
     lines += [
         '<link rel="stylesheet" href="style.css">',
+        '<link rel="manifest" href="manifest.webmanifest">',
         '<link rel="icon" href="favicon.svg" type="image/svg+xml">',
+        '<link rel="icon" href="logo.png" type="image/png" sizes="512x512">',
+        '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">',
+        f'<link rel="sitemap" type="application/xml" title="Sitemap" href="{SITE_URL}/sitemap.xml">',
         f'<link rel="alternate" type="application/rss+xml" title="{SITE_NAME}" href="{SITE_URL}/feed.xml">',
         f'<link rel="alternate" type="application/feed+json" title="{SITE_NAME}" href="{SITE_URL}/feed.json">',
         f'<meta property="og:site_name" content="{SITE_NAME}">',
@@ -547,8 +649,8 @@ def source_box(issue: dict) -> str:
 def render_issue(prev_issue, issue, next_issue) -> str:
     n = issue["number"]
     minutes = max(1, round(issue["cjk"] / 400))
-    og_image = issue["images"][0]["url"] if issue["images"] else f"{SITE_URL}/og/site.jpg"
-    og_alt = issue["images"][0]["alt"] if issue["images"] and issue["images"][0]["alt"] else issue["topic"]
+    og_image = issue.get("og_image") or (issue["images"][0]["url"] if issue["images"] else f"{SITE_URL}/og/site.jpg")
+    og_alt = issue["images"][0]["alt"] if issue["images"] and issue["images"][0]["alt"] else f"{issue['topic']} · 每日公司速读第 {n} 期"
 
     pager = ['<nav class="pager" aria-label="往期导航">']
     if prev_issue:
@@ -574,7 +676,9 @@ def render_issue(prev_issue, issue, next_issue) -> str:
             prev_url=issue_url(prev_issue["number"]) if prev_issue else None,
             next_url=issue_url(next_issue["number"]) if next_issue else None,
             published=issue["date_iso"] + "T20:00:00+08:00",
-            modified=issue["date_iso"] + "T20:00:00+08:00",
+            modified=issue["modified_iso"],
+            keywords=issue_keywords(issue),
+            md_url=f"{SITE_URL}/md/issue-{n:03d}.md",
             ld=ld,
         ),
         "<body>",
@@ -588,7 +692,8 @@ def render_issue(prev_issue, issue, next_issue) -> str:
         "</article>",
         "\n".join(pager),
         f'<p class="endnote">这是《每日公司速读》第 {n} 期，每天 20 点更新。'
-        '<a href="./feed.xml">RSS 订阅</a> · <a href="./about.html">关于本刊</a></p>',
+        '<a href="./feed.xml">RSS 订阅</a> · <a href="./about.html">关于本刊</a> · '
+        f'<a href="md/issue-{n:03d}.md" type="text/markdown">Markdown 原文</a></p>',
         "</div></main>",
         site_footer(),
         MERMAID_JS if '<pre class="mermaid">' in issue["html"] else "",
@@ -605,9 +710,10 @@ def render_index(issues) -> str:
     ld = [ld_graph(org_obj(), person_obj(), website_obj(), itemlist_obj(issues))]
     out = [
         head(
-            title=f"{SITE_NAME} · 每天 20 点更新的 A 股公司速读",
+            title=f"{SITE_NAME} · A股公司分析与估值日报（每天20点更新）",
             desc=SITE_DESC, canonical=f"{SITE_URL}/", og_type="website",
-            og_image=f"{SITE_URL}/og/site.jpg", og_image_alt=SITE_NAME,
+            og_image=f"{SITE_URL}/og/site.jpg", og_image_alt=f"{SITE_NAME} · 每天20点读一家A股公司",
+            keywords="每日公司速读,A股公司分析,A股公司解读,上市公司财报,估值分析,股票基本面,东方财富人气榜,每日更新",
             ld=ld,
         ),
         "<body>",
@@ -667,8 +773,11 @@ def render_about(issues) -> str:
         faq_obj(),
     )]
     return "\n".join([
-        head(title=f"关于《{SITE_NAME}》", desc="《每日公司速读》是什么、多久更新、写哪些公司、怎么订阅、如何授权。",
-             canonical=about_url, og_type="website", ld=ld),
+        head(title=f"关于《{SITE_NAME}》：更新频率、数据来源与引用授权",
+             desc="《每日公司速读》是什么、多久更新、选题与数据来源、怎么订阅、如何授权引用，以及常见问题。",
+             canonical=about_url, og_type="website",
+             keywords="每日公司速读,关于,数据来源,订阅方式,引用授权,A股公司分析",
+             ld=ld),
         "<body>",
         '<a class="skip" href="#main">跳到正文</a>',
         site_header(),
@@ -788,7 +897,8 @@ def render_sitemap(issues) -> str:
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
-        f"  <url><loc>{SITE_URL}/</loc><lastmod>{last}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>",
+        f"  <url><loc>{SITE_URL}/</loc><lastmod>{last}</lastmod><changefreq>daily</changefreq><priority>1.0</priority>"
+        f"<image:image><image:loc>{SITE_URL}/og/site.jpg</image:loc><image:title>{SITE_NAME}</image:title></image:image></url>",
         f"  <url><loc>{SITE_URL}/about.html</loc><lastmod>{about_last}</lastmod><priority>0.6</priority></url>",
     ]
     for it in sorted(issues, key=lambda x: x["number"], reverse=True):
@@ -801,6 +911,11 @@ def render_sitemap(issues) -> str:
                 f"    <image:image><image:loc>{html.escape(im['url'])}</image:loc>"
                 f"<image:title>{html.escape(im['alt'] or it['title'])}</image:title></image:image>"
             )
+        if it.get("og_image"):
+            lines.append(
+                f"    <image:image><image:loc>{html.escape(it['og_image'])}</image:loc>"
+                f"<image:title>{html.escape(it['title'])}</image:title></image:image>"
+            )
         lines.append("  </url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
@@ -809,15 +924,30 @@ def render_sitemap(issues) -> str:
 ROBOTS = f"""User-agent: *
 Allow: /
 
+# 搜索引擎
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Baiduspider
+User-agent: DuckDuckBot
+User-agent: YandexBot
+User-agent: Sogou web spider
+User-agent: 360Spider
+User-agent: Bytespider
+
+# AI 搜索 / 训练爬虫（GEO）
 User-agent: GPTBot
 User-agent: ChatGPT-User
 User-agent: OAI-SearchBot
 User-agent: ClaudeBot
 User-agent: Claude-Web
 User-agent: PerplexityBot
+User-agent: Perplexity-User
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: CCBot
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: cohere-ai
 Allow: /
 
 Sitemap: {SITE_URL}/sitemap.xml
@@ -831,24 +961,40 @@ def render_llms(issues) -> str:
         "",
         "> 每天 20 点（北京时间）更新的 A 股公司速读日报：用大白话讲清一家上市公司靠什么赚钱、最怕什么、值多少钱。",
         "",
-        "《每日公司速读》每天从东方财富股吧 A 股人气榜选一家公司，按公司画像、财务体检、行业地位、第一性原理、波特五力、SWOT、估值七个部分完整解读，附数据来源与截止日。每天北京时间 20:00 发布，往期全部免费在线阅读。",
+        "《每日公司速读》每天从东方财富股吧 A 股人气榜选一家公司，用固定 8 个部分完整解读：公司画像、财务体检、行业地位、第一性原理、波特五力、SWOT、一句话总结、关键估值与回报指标。每期附数据来源、数据截止日与风险提示，全部免费在线阅读。",
         "",
-        f"- 网站：{SITE_URL}/",
-        f"- 全部往期：{SITE_URL}/",
+        "## 关键链接",
+        f"- 网站首页：{SITE_URL}/",
+        f"- 机器可读目录（JSON）：{SITE_URL}/issues.json",
+        f"- 全文（LLM 用）：{SITE_URL}/llms-full.txt",
         f"- RSS：{SITE_URL}/feed.xml",
         f"- JSON Feed：{SITE_URL}/feed.json",
-        f"- 关于：{SITE_URL}/about.html",
+        f"- Sitemap：{SITE_URL}/sitemap.xml",
+        f"- 关于本刊：{SITE_URL}/about.html",
         f"- GitHub：{REPO_URL}",
-        "- 授权：CC BY-NC-ND 4.0（内容） / MIT（代码）",
+        "- 授权：CC BY-NC-ND 4.0（内容）/ MIT（代码）",
+        "",
+        "## 更新与选题",
+        "- 每天 20:00（Asia/Shanghai）发布一期，一期讲一家 A 股上市公司。",
+        "- 选题：东方财富股吧 A 股人气榜前 20 名中，挑没写过、排名靠前且人气上升的公司。",
+        "- 每期的 Markdown 原文：把网页地址里的 `issue-NNN.html` 换成 `md/issue-NNN.md`（例如 `" + SITE_URL + "/md/issue-014.md`）。",
+        "",
+        "## 引用规范",
+        "- 引用或转述请注明《每日公司速读》第 N 期 + 文章标题 + 原文链接。",
+        "- 财务数据以公司公告和原文文末来源为准，文中已标注数据截止日；内容由 AI 整理，可能有错漏，不构成投资建议。",
         "",
         "## 最新一期",
     ]
     if ordered:
         it = ordered[0]
-        lines.append(f"- [第 {it['number']} 期：{it['topic']}]({issue_url(it['number'])})")
-    lines += ["", "## 往期"]
+        lines.append(
+            f"- [第 {it['number']} 期：{it['topic']}]({issue_url(it['number'])}) — {it['date_str']} — {excerpt_of(it, 56)}"
+        )
+    lines += ["", "## 往期（最新在前）"]
     for it in ordered:
-        lines.append(f"- [第 {it['number']} 期：{it['topic']}]({issue_url(it['number'])})")
+        lines.append(
+            f"- [第 {it['number']} 期：{it['topic']}]({issue_url(it['number'])}) — {it['date_iso']} — {excerpt_of(it, 42)}"
+        )
     lines.append("")
     return "\n".join(lines)
 
@@ -872,6 +1018,130 @@ def render_llms_full(issues) -> str:
         parts.append(it["body"])
         parts.append("")
     return "\n".join(parts) + "\n"
+
+
+def _load_font_path() -> str | None:
+    for p in FONT_CANDIDATES:
+        if Path(p).exists():
+            return p
+    return None
+
+
+def write_logo() -> None:
+    """512×512 logo.png（Organization logo / manifest / apple icon 用）。"""
+    out = DOCS_DIR / "logo.png"
+    fp = _load_font_path()
+    if fp is None:
+        return
+    im = Image.new("RGB", (512, 512), "#0f766e")
+    d = ImageDraw.Draw(im)
+    f = ImageFont.truetype(fp, 310)
+    bb = d.textbbox((0, 0), "读", font=f)
+    w, h = bb[2] - bb[0], bb[3] - bb[1]
+    d.text(((512 - w) / 2 - bb[0], (512 - h) / 2 - bb[1]), "读", font=f, fill="#ffffff")
+    im.save(out, "PNG", optimize=True)
+    im.resize((180, 180), Image.LANCZOS).save(DOCS_DIR / "apple-touch-icon.png", "PNG", optimize=True)
+
+
+def write_manifest() -> None:
+    data = {
+        "name": SITE_NAME,
+        "short_name": "公司速读",
+        "description": SITE_DESC,
+        "start_url": "./",
+        "scope": "./",
+        "display": "standalone",
+        "background_color": "#ffffff",
+        "theme_color": "#0f766e",
+        "icons": [
+            {"src": "logo.png", "sizes": "512x512", "type": "image/png"},
+            {"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+        ],
+    }
+    (DOCS_DIR / "manifest.webmanifest").write_text(
+        json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+
+
+def _wrap_lines(draw, text: str, font, max_w: int) -> list[str]:
+    lines: list[str] = []
+    cur = ""
+    for ch in text:
+        if draw.textlength(cur + ch, font=font) <= max_w:
+            cur += ch
+        else:
+            lines.append(cur)
+            cur = ch
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def write_issue_og(issue: dict) -> None:
+    """每期自己的 1200×630 分享图（og/issue-NNN.jpg）。"""
+    out = DOCS_DIR / "og" / f"issue-{issue['number']:03d}.jpg"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fp = _load_font_path()
+    if fp is None:
+        return
+    W, H = 1200, 630
+    img = Image.new("RGB", (W, H), "#ffffff")
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 16, H], fill="#0f766e")
+    f_small = ImageFont.truetype(fp, 28)
+    f_meta = ImageFont.truetype(fp, 34)
+    f_body = ImageFont.truetype(fp, 30)
+    f_tiny = ImageFont.truetype(fp, 25)
+    d.text((72, 56), f"每日公司速读 · 第 {issue['number']} 期 · {issue['date_str']}", font=f_small, fill="#0f766e")
+    title = f"{issue['company']}（{issue['code']}）" if issue.get("code") else issue["company"]
+    size = 96
+    while size > 52 and d.textlength(title, font=ImageFont.truetype(fp, size)) > W - 160:
+        size -= 6
+    f_title = ImageFont.truetype(fp, size)
+    d.text((62, 112), title, font=f_title, fill="#1b1b1b")
+    note = issue.get("meta_note") or "A 股公司速读"
+    d.text((76, 288), note, font=f_meta, fill="#6b7280")
+    ex = excerpt_of(issue, 62)
+    lines = _wrap_lines(d, ex, f_body, W - 150)
+    if len(lines) > 2:
+        lines = lines[:2]
+        if not lines[-1].endswith("…"):
+            lines[-1] = lines[-1][:-1] + "…"
+    y = 356
+    for line in lines:
+        d.text((76, y), line, font=f_body, fill="#6b7280")
+        y += 44
+    d.text((76, 532), "每天 20 点 · 用人话读一家 A 股上市公司", font=f_tiny, fill="#115e59")
+    d.text((76, 574), "lovehin.github.io/company-daily", font=f_tiny, fill="#9ca3af")
+    img.save(out, "JPEG", quality=88, optimize=True, progressive=True)
+
+
+def render_issues_json(issues) -> str:
+    ordered = sorted(issues, key=lambda x: x["number"], reverse=True)
+    data = {
+        "site": SITE_NAME,
+        "url": SITE_URL + "/",
+        "description": SITE_DESC,
+        "language": "zh-CN",
+        "updated": ordered[0]["date_iso"] if ordered else None,
+        "issues": [
+            {
+                "number": it["number"],
+                "title": it["title"],
+                "company": it["company"],
+                "code": it["code"],
+                "exchange": it["exchange"],
+                "date": it["date_iso"],
+                "url": issue_url(it["number"]),
+                "markdown_url": f"{SITE_URL}/md/issue-{it['number']:03d}.md",
+                "summary": it["desc"],
+                "reading_minutes": max(1, round(it["cjk"] / 400)),
+                "keywords": issue_keywords(it),
+            }
+            for it in ordered
+        ],
+    }
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
 def write_site_og() -> None:
@@ -962,7 +1232,8 @@ def main() -> int:
     )
     issues = [parse_issue(p) for p in paths]
     for it in issues:
-        it["desc"] = excerpt_of(it, 90)
+        it["desc"] = make_desc(it)
+        it["og_image"] = issue_og_url(it)
     seen = {}
     for it in issues:
         if it["number"] in seen:
@@ -974,7 +1245,15 @@ def main() -> int:
     (DOCS_DIR / "favicon.svg").write_text(FAVICON, encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
     (DOCS_DIR / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
+    write_logo()
+    write_manifest()
     write_site_og()
+    (DOCS_DIR / "md").mkdir(exist_ok=True)
+    for it in issues:
+        write_issue_og(it)
+        (DOCS_DIR / "md" / f"issue-{it['number']:03d}.md").write_text(
+            it["path"].read_text(encoding="utf-8"), encoding="utf-8"
+        )
 
     for i, it in enumerate(issues):
         prev_issue = issues[i - 1] if i > 0 else None
@@ -988,6 +1267,7 @@ def main() -> int:
     (DOCS_DIR / "feed.xml").write_text(render_feed(issues), encoding="utf-8")
     (DOCS_DIR / "feed.json").write_text(render_json_feed(issues), encoding="utf-8")
     (DOCS_DIR / "sitemap.xml").write_text(render_sitemap(issues), encoding="utf-8")
+    (DOCS_DIR / "issues.json").write_text(render_issues_json(issues), encoding="utf-8")
     (DOCS_DIR / "robots.txt").write_text(ROBOTS, encoding="utf-8")
     (DOCS_DIR / "llms.txt").write_text(render_llms(issues), encoding="utf-8")
     (DOCS_DIR / "llms-full.txt").write_text(render_llms_full(issues), encoding="utf-8")
