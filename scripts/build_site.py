@@ -394,8 +394,9 @@ def parse_issue(path: Path) -> dict:
 
 
 def excerpt_of(issue: dict, n: int = 72) -> str:
-    """取「一、公司画像」正文开头做摘要。"""
+    """取「一、公司画像」正文开头做摘要（跳过 mermaid 代码块）。"""
     text = issue["body"]
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
     m = re.search(r"^##\s*一、公司画像\s*$", text, flags=re.M)
     if m:
         text = text[m.end():]
