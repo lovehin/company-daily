@@ -24,6 +24,10 @@ article blockquote p{margin:0 0 4px}
 article table{display:block;width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:14.5px;overflow-x:auto}
 article th,article td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
 article th{background:var(--soft);font-weight:600;white-space:nowrap}
+article pre.mermaid{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:14px;margin:16px 0 18px;overflow-x:auto;text-align:center}
+article pre.mermaid svg{display:block;margin:0 auto;max-width:none;height:auto}
+.srclinks{margin:22px 0 0;padding:12px 14px;background:var(--soft);border:1px solid var(--border);border-radius:8px;font-size:13.5px;line-height:1.8;color:var(--muted)}
+.srclinks a{color:var(--accent)}
 article code{background:var(--soft);padding:1px 4px;border-radius:4px;font-size:.9em}
 article pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow:auto}
 article img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--border)}

@@ -8,7 +8,7 @@
 - 草稿第一行：# 每日公司速读（第 N 期）：<公司名>（<代码>）
 - 前 10 行内：2026年12月28日
 - 必有小节：公司画像 / 财务体检 / 行业地位 / 第一性原理 / 波特五力 / SWOT / 总结 / 估值
-- 全文 3000–25000 汉字；至少 1 张配图（业务链路图）
+- 全文 3000–25000 汉字；至少 1 个 ```mermaid 业务链路图
 """
 from __future__ import annotations
 
@@ -199,12 +199,10 @@ def main() -> int:
 
     if re.search(r"(TODO|TBD|待补|占位|XXX)", text):
         errors.append("草稿里还有占位符")
-    if "```mermaid" in text:
-        errors.append("不允许 mermaid 代码块，请用业务链路图 PNG")
 
+    if "```mermaid" not in text:
+        errors.append("缺少业务链路图：至少要有一个 ```mermaid 代码块")
     img_urls = [u.strip() for u in IMG_MD_RE.findall(text)]
-    if len(img_urls) < 1:
-        errors.append("至少要有 1 张配图（业务链路图，站点绝对地址）")
     for iu in img_urls:
         if iu.startswith(SITE_URL + "/"):
             rel = iu[len(SITE_URL) + 1:]

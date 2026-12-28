@@ -86,6 +86,10 @@ article blockquote p{margin:0 0 4px}
 article table{display:block;width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:14.5px;overflow-x:auto}
 article th,article td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
 article th{background:var(--soft);font-weight:600;white-space:nowrap}
+article pre.mermaid{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:14px;margin:16px 0 18px;overflow-x:auto;text-align:center}
+article pre.mermaid svg{display:block;margin:0 auto;max-width:none;height:auto}
+.srclinks{margin:22px 0 0;padding:12px 14px;background:var(--soft);border:1px solid var(--border);border-radius:8px;font-size:13.5px;line-height:1.8;color:var(--muted)}
+.srclinks a{color:var(--accent)}
 article code{background:var(--soft);padding:1px 4px;border-radius:4px;font-size:.9em}
 article pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow:auto}
 article img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--border)}
@@ -123,6 +127,9 @@ footer.site a{color:var(--muted)}
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f766e"/><text x="32" y="45" text-anchor="middle" font-size="36" font-weight="700" fill="#ffffff" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif">读</text></svg>
 """
+
+MERMAID_JS = """<script src="vendor/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:"neutral",flowchart:{htmlLabels:true,useMaxWidth:false}});</script>"""
 
 
 # ---------------------------------------------------------------- helpers
@@ -248,8 +255,44 @@ def faq_obj() -> dict:
 
 # ---------------------------------------------------------------- html processing
 
+URL_RE = re.compile(r"""https?://[^\s<>"'，。；、）】]+""")
+_URL_TRAIL = "。，、；：.,;:!?)）】」』”’"
+
+
+def linkify_bare_urls(body_html: str) -> str:
+    """把正文里裸写的 http(s) 链接变成 <a> 标签（跳过已在 <a>/<code>/<pre> 里的文本）。"""
+    parts = re.split(r"(<[^>]+>)", body_html)
+    out = []
+    skip = 0
+    for part in parts:
+        if part.startswith("<"):
+            m = re.match(r"</?\s*([a-zA-Z0-9]+)", part)
+            name = m.group(1).lower() if m else ""
+            if name in ("a", "code", "pre"):
+                skip = skip - 1 if part.startswith("</") else skip + 1
+                skip = max(skip, 0)
+            out.append(part)
+        elif skip:
+            out.append(part)
+        else:
+            def repl(m):
+                raw = m.group(0)
+                trail = ""
+                while raw and raw[-1] in _URL_TRAIL:
+                    trail = raw[-1] + trail
+                    raw = raw[:-1]
+                if not raw or raw.endswith("://"):
+                    return m.group(0)
+                url = html.unescape(raw)
+                h = html.escape(url, quote=True)
+                return f'<a href="{h}">{raw}</a>{trail}'
+            out.append(URL_RE.sub(repl, part))
+    return "".join(out)
+
+
 def postprocess_html(body_html: str, *, first_image_eager: bool = True) -> tuple[str, list[dict]]:
-    """外链 → 新窗口 + nofollow；图片 → 懒加载 / 宽高 / 首图优先。返回 (html, images)。"""
+    """裸链 → <a>；外链 → 新窗口 + nofollow；图片 → 懒加载 / 宽高 / 首图优先；mermaid 围栏 → .mermaid。"""
+    body_html = linkify_bare_urls(body_html)
 
     def a_repl(m):
         href = m.group(1)
@@ -285,6 +328,12 @@ def postprocess_html(body_html: str, *, first_image_eager: bool = True) -> tuple
         return tag[:-1] + attrs + ">"
 
     body_html = re.sub(r"<img [^>]+>", img_repl, body_html)
+    body_html = re.sub(
+        r'<pre><code class="language-mermaid">(.*?)</code></pre>',
+        r'<pre class="mermaid">\1</pre>',
+        body_html,
+        flags=re.S,
+    )
     return body_html, images
 
 
@@ -438,6 +487,32 @@ def site_footer() -> str:
 </div></footer>"""
 
 
+def source_box(issue: dict) -> str:
+    """每期页尾的数据核对入口（东方财富公开页面），全部外链带 target=_blank rel=noopener nofollow。"""
+    m = re.search(r"[（(](\d{6})[)）]", issue["topic"])
+    if not m:
+        return ""
+    code = m.group(1)
+    if code[0] in "69":
+        quote_code, f10_code = "sh" + code, "SH" + code
+    elif code[0] in "48":
+        quote_code, f10_code = "bj" + code, "BJ" + code
+    else:
+        quote_code, f10_code = "sz" + code, "SZ" + code
+    items = [
+        ("行情", f"https://quote.eastmoney.com/{quote_code}.html"),
+        ("公告", f"https://data.eastmoney.com/notices/stock/{code}.html"),
+        ("公司资料", f"https://emweb.securities.eastmoney.com/PC_HSF10/CompanySurvey/Index?type=web&code={f10_code}"),
+        ("主营构成", f"https://emweb.securities.eastmoney.com/PC_HSF10/OperationsRequired/Index?type=web&code={f10_code}"),
+        ("财务指标", f"https://emweb.securities.eastmoney.com/PC_HSF10/NewFinanceAnalysis/Index?type=web&code={f10_code}"),
+    ]
+    links = " · ".join(
+        f'<a href="{html.escape(u, quote=True)}" target="_blank" rel="noopener nofollow">{html.escape(t)}</a>'
+        for t, u in items
+    )
+    return f'<p class="srclinks">在东方财富核对本期数据：{links}</p>'
+
+
 def render_issue(prev_issue, issue, next_issue) -> str:
     n = issue["number"]
     minutes = max(1, round(issue["cjk"] / 400))
@@ -478,12 +553,14 @@ def render_issue(prev_issue, issue, next_issue) -> str:
         f'<h1 class="issue-title">{html.escape(issue["title"])}</h1>',
         meta_line,
         issue["html"],
+        source_box(issue),
         "</article>",
         "\n".join(pager),
         f'<p class="endnote">这是《每日公司速读》第 {n} 期，每天 20 点更新。'
         '<a href="./feed.xml">RSS 订阅</a> · <a href="./about.html">关于本刊</a></p>',
         "</div></main>",
         site_footer(),
+        MERMAID_JS if '<pre class="mermaid">' in issue["html"] else "",
         "</body>",
         "</html>",
     ])
