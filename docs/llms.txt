@@ -1,0 +1,19 @@
+# 每日公司速读
+
+> 每天 20 点（北京时间）更新的 A 股公司速读日报：用大白话讲清一家上市公司靠什么赚钱、最怕什么、值多少钱。
+
+《每日公司速读》每天从东方财富股吧 A 股人气榜选一家公司，按公司画像、财务体检、行业地位、第一性原理、波特五力、SWOT、估值七个部分完整解读，附数据来源与截止日。每天北京时间 20:00 发布，往期全部免费在线阅读。
+
+- 网站：https://lovehin.github.io/company-daily/
+- 全部往期：https://lovehin.github.io/company-daily/
+- RSS：https://lovehin.github.io/company-daily/feed.xml
+- JSON Feed：https://lovehin.github.io/company-daily/feed.json
+- 关于：https://lovehin.github.io/company-daily/about.html
+- GitHub：https://github.com/lovehin/company-daily
+- 授权：CC BY-NC-ND 4.0（内容） / MIT（代码）
+
+## 最新一期
+- [第 1 期：浙江东方（600120）](https://lovehin.github.io/company-daily/issue-001.html)
+
+## 往期
+- [第 1 期：浙江东方（600120）](https://lovehin.github.io/company-daily/issue-001.html)
