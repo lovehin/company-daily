@@ -13,7 +13,8 @@
 - 授权：CC BY-NC-ND 4.0（内容） / MIT（代码）
 
 ## 最新一期
-- [第 1 期：浙江东方（600120）](https://lovehin.github.io/company-daily/issue-001.html)
+- [第 2 期：格尔软件（603232）](https://lovehin.github.io/company-daily/issue-002.html)
 
 ## 往期
+- [第 2 期：格尔软件（603232）](https://lovehin.github.io/company-daily/issue-002.html)
 - [第 1 期：浙江东方（600120）](https://lovehin.github.io/company-daily/issue-001.html)
