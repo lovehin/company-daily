@@ -32,13 +32,13 @@
 - 第 10 期：[秦川机床（000837）](issues/issue-010.md)
 - 第 9 期：[证通电子（002197）](issues/issue-009.md)
 - 第 8 期：[常山北明（000158）](issues/issue-008.md)
-- 第 5 期：[峨眉山A（000888）](issues/issue-005.md)
-- 第 6 期：[三六零（601360）](issues/issue-006.md)
 - 第 7 期：[利欧股份（002131）](issues/issue-007.md)
+- 第 6 期：[三六零（601360）](issues/issue-006.md)
+- 第 5 期：[峨眉山A（000888）](issues/issue-005.md)
 - 第 4 期：[露笑科技（002617）](issues/issue-004.md)
 - 第 3 期：[江淮汽车（600418）](issues/issue-003.md)
-- 第 1 期：[九阳股份（002242）](issues/issue-001.md)
 - 第 2 期：[巨轮智能（002031）](issues/issue-002.md)
+- 第 1 期：[九阳股份（002242）](issues/issue-001.md)
 
 <!-- ISSUES:END -->
 

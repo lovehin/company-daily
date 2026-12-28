@@ -873,7 +873,7 @@ def update_readme(issues) -> None:
     end = "<!-- ISSUES:END -->"
     lines = [start]
     groups = {}
-    for it in sorted(issues, key=lambda x: x["date"], reverse=True):
+    for it in sorted(issues, key=lambda x: (x["date"], x["number"]), reverse=True):
         groups.setdefault(it["date"][0], []).append(it)
     for year, items in groups.items():
         lines.append(f"## {year}")
