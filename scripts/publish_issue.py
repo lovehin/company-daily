@@ -60,6 +60,81 @@ def existing_issues():
     return sorted(out, key=lambda x: x["number"])
 
 
+def api_push_commit(commit: str) -> bool:
+    """git push 不通时，用 GitHub Git Data API 把本地 commit 原样推到 main。
+
+    前提：本地 commit 的 parent 已在远端；构造出的 tree/commit 与本地完全一致（SHA 相同）。
+    """
+    import base64
+    import urllib.request
+
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not token:
+        tf = Path.home() / ".gh_token"
+        if not tf.exists():
+            print("API push: 找不到 ~/.gh_token")
+            return False
+        token = tf.read_text(encoding="utf-8").strip()
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    base = "/repos/lovehin/company-daily"
+
+    def api(path, method="GET", data=None):
+        req = urllib.request.Request(
+            "https://api.github.com" + base + path,
+            data=json.dumps(data).encode() if data is not None else None,
+            method=method,
+            headers={"Authorization": "token " + token, "Accept": "application/vnd.github+json",
+                     "Content-Type": "application/json"},
+        )
+        with opener.open(req, timeout=60) as resp:
+            return json.loads(resp.read().decode())
+
+    def g(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+    try:
+        parent = g("rev-parse", commit + "^")
+        local_tree = g("rev-parse", commit + "^{tree}")
+        parent_info = api(f"/git/commits/{parent}")
+        entries = []
+        for line in g("diff", "--name-status", "--no-renames", parent, commit).splitlines():
+            parts = line.split("\t")
+            status, path = parts[0][:1], parts[1]
+            if status == "D":
+                entries.append({"path": path, "mode": "100644", "type": "blob", "sha": None})
+                continue
+            content = (ROOT / path).read_bytes()
+            blob = api("/git/blobs", "POST", {"content": base64.b64encode(content).decode(), "encoding": "base64"})
+            mode = g("ls-tree", commit, path).split()[0]
+            entries.append({"path": path, "mode": mode, "type": "blob", "sha": blob["sha"]})
+        tree = api("/git/trees", "POST", {"base_tree": parent_info["tree"]["sha"], "tree": entries})
+        if tree["sha"] != local_tree:
+            print("API push: tree 不一致，放弃", tree["sha"], local_tree)
+            return False
+        raw = subprocess.run(["git", "cat-file", "-p", commit], cwd=ROOT, capture_output=True, text=True).stdout
+        message = raw.split("\n\n", 1)[1]
+        payload = {
+            "message": message, "tree": tree["sha"], "parents": [parent],
+            "author": {"name": g("show", "-s", "--format=%an", commit),
+                       "email": g("show", "-s", "--format=%ae", commit),
+                       "date": g("show", "-s", "--format=%aI", commit)},
+            "committer": {"name": g("show", "-s", "--format=%cn", commit),
+                          "email": g("show", "-s", "--format=%ce", commit),
+                          "date": g("show", "-s", "--format=%cI", commit)},
+        }
+        created = api("/git/commits", "POST", payload)
+        if created["sha"] != commit:
+            print("API push: commit 不一致，放弃", created["sha"], commit)
+            return False
+        api("/git/refs/heads/main", "PATCH", {"sha": commit, "force": False})
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", commit], cwd=ROOT)
+        print("API push 成功:", commit[:10])
+        return True
+    except Exception as e:  # noqa: BLE001
+        print("API push 出错:", e)
+        return False
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("draft", help="草稿 Markdown 路径")
@@ -169,39 +244,40 @@ def main() -> int:
 
     pushed = False
     if not args.no_push:
-        def _git_push(extra_args, env=None):
+        def _git_push(extra_args, env=None, timeout=60):
             try:
                 return subprocess.run(
                     ["git", *extra_args, "push", "origin", "main"],
-                    cwd=ROOT, capture_output=True, text=True, timeout=120, env=env,
+                    cwd=ROOT, capture_output=True, text=True, timeout=timeout, env=env,
                 )
             except subprocess.TimeoutExpired:
                 return None
 
-        for attempt in range(3):
-            pp = _git_push([])
-            if pp is not None and pp.returncode == 0:
-                pushed = True
-                break
+        pp = _git_push([])
+        if pp is not None and pp.returncode == 0:
+            pushed = True
+        else:
             err = "timeout" if pp is None else (pp.stderr or "")[-300:]
-            print(f"push 失败（{attempt + 1}/3）：", err)
-            time.sleep(15)
-        if not pushed:
-            # 网络抖动时清掉代理环境变量、强制直连再试
+            print("push 失败：", err)
+            # 清掉代理环境变量、强制直连再试一次
             env = os.environ.copy()
             for k in ("https_proxy", "http_proxy", "HTTPS_PROXY", "HTTP_PROXY", "all_proxy", "ALL_PROXY"):
                 env.pop(k, None)
-            for attempt in range(2):
-                pp = _git_push(["-c", "http.proxy=", "-c", "https.proxy="], env=env)
-                if pp is not None and pp.returncode == 0:
-                    pushed = True
-                    print("push 成功（直连）")
-                    break
+            pp = _git_push(["-c", "http.proxy=", "-c", "https.proxy="], env=env)
+            if pp is not None and pp.returncode == 0:
+                pushed = True
+                print("push 成功（直连）")
+            else:
                 err = "timeout" if pp is None else (pp.stderr or "")[-300:]
-                print(f"直连 push 失败（{attempt + 1}/2）：", err)
-                time.sleep(10)
+                print("直连 push 失败：", err)
         if not pushed:
-            print("FAIL: git push 多次都失败（本地已提交）")
+            commit_sha = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+            ).stdout.strip()
+            print("改用 GitHub API 推送", commit_sha[:10], "…")
+            pushed = api_push_commit(commit_sha)
+        if not pushed:
+            print("FAIL: git push 与 API 推送都失败（本地已提交）")
             return 1
 
     # 通知 IndexNow：等 GitHub Pages 部署好（最多 150 秒），失败不影响发布
