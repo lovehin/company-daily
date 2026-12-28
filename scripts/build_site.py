@@ -311,15 +311,20 @@ def parse_issue(path: Path) -> dict:
         raise ValueError(f"{path.name}: 找不到日期行")
 
     meta_note = ""
-    for line in lines[date_idx + 1:date_idx + 5]:
-        st = line.strip()
+    meta_idx = None
+    for j in range(date_idx + 1, min(date_idx + 5, len(lines))):
+        st = lines[j].strip()
         if st.startswith("## "):
             break
         if st.startswith("人气榜"):
             meta_note = re.sub(r"\s*·\s*", " · ", st)
+            meta_idx = j
             break
 
-    body = "\n".join(lines[date_idx + 1:]).strip("\n")
+    body_lines = lines[date_idx + 1:]
+    if meta_idx is not None:
+        body_lines = lines[date_idx + 1:meta_idx] + lines[meta_idx + 1:]
+    body = "\n".join(body_lines).strip("\n")
     body_html, images = postprocess_html(markdown.markdown(body, extensions=["extra", "sane_lists"]))
     return {
         "path": path,
