@@ -90,6 +90,7 @@ article pre.mermaid{background:var(--soft);border:1px solid var(--border);border
 article pre.mermaid svg{display:block;margin:0 auto;max-width:none;height:auto}
 .srclinks{margin:22px 0 0;padding:12px 14px;background:var(--soft);border:1px solid var(--border);border-radius:8px;font-size:13.5px;line-height:1.8;color:var(--muted)}
 .srclinks a{color:var(--accent)}
+.mhint{margin:-10px 0 18px;color:var(--muted);font-size:12.5px;text-align:center}
 article code{background:var(--soft);padding:1px 4px;border-radius:4px;font-size:.9em}
 article pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow:auto}
 article img{display:block;max-width:100%;height:auto;border-radius:8px;border:1px solid var(--border)}
@@ -129,7 +130,8 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect w
 """
 
 MERMAID_JS = """<script src="vendor/mermaid.min.js"></script>
-<script>mermaid.initialize({startOnLoad:true,theme:"neutral",flowchart:{htmlLabels:true,useMaxWidth:false}});</script>"""
+<script>mermaid.initialize({startOnLoad:true,theme:"neutral",flowchart:{htmlLabels:true,useMaxWidth:false}});</script>
+<script>window.addEventListener("load",function(){setTimeout(function(){document.querySelectorAll("pre.mermaid").forEach(function(el){var svg=el.querySelector("svg");if(svg&&el.scrollWidth>el.clientWidth+8){var h=document.createElement("div");h.className="mhint";h.textContent="← 左右滑动查看完整图 →";el.parentNode.insertBefore(h,el.nextSibling);}});},900);});</script>"""
 
 
 # ---------------------------------------------------------------- helpers
