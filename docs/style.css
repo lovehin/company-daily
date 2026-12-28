@@ -19,6 +19,7 @@ article h3{font-size:17px;margin:24px 0 8px}
 article p{margin:0 0 14px}
 article ul,article ol{padding-left:1.4em;margin:0 0 14px}
 article li{margin:4px 0}
+article p,article li,article td{overflow-wrap:anywhere}
 article blockquote{margin:18px 0;padding:2px 0 2px 14px;border-left:2px solid var(--border);color:#374151}
 article blockquote p{margin:0 0 4px}
 article table{display:block;width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:14.5px;overflow-x:auto}

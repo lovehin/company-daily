@@ -81,6 +81,7 @@ article h3{font-size:17px;margin:24px 0 8px}
 article p{margin:0 0 14px}
 article ul,article ol{padding-left:1.4em;margin:0 0 14px}
 article li{margin:4px 0}
+article p,article li,article td{overflow-wrap:anywhere}
 article blockquote{margin:18px 0;padding:2px 0 2px 14px;border-left:2px solid var(--border);color:#374151}
 article blockquote p{margin:0 0 4px}
 article table{display:block;width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:14.5px;overflow-x:auto}
@@ -684,9 +685,19 @@ def render_about(issues) -> str:
     ])
 
 
+def feed_html(issue) -> str:
+    """RSS/JSON Feed 用：mermaid 代码块在阅读器里没法渲染，替换成一句提示。"""
+    return re.sub(
+        r'<pre class="mermaid">.*?</pre>',
+        "<p><em>（业务链路图请见原文页面）</em></p>",
+        issue["html"],
+        flags=re.S,
+    )
+
+
 def rss_item(issue) -> str:
     dt = datetime(issue["date"][0], issue["date"][1], issue["date"][2], 20, 0, tzinfo=CST)
-    body = issue["html"].replace("]]>", "]]&gt;")
+    body = feed_html(issue).replace("]]>", "]]&gt;")
     return (
         "    <item>\n"
         f"      <title>{html.escape(issue['title'])}</title>\n"
@@ -737,7 +748,7 @@ def render_json_feed(issues) -> str:
             "url": issue_url(it["number"]),
             "title": it["title"],
             "summary": it["desc"],
-            "content_html": it["html"],
+            "content_html": feed_html(it),
             "date_published": it["date_iso"] + "T20:00:00+08:00",
             "date_modified": it["date_iso"] + "T20:00:00+08:00",
             "language": "zh-CN",
