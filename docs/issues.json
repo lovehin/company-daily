@@ -3,8 +3,21 @@
   "url": "https://lovehin.github.io/company-daily/",
   "description": "每日公司速读：每天 20 点更新的 A 股公司速读日报。用普通人听得懂的话，讲清一家公司靠什么赚钱、最怕什么、值多少钱，附数据与公告来源。",
   "language": "zh-CN",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "issues": [
+    {
+      "number": 15,
+      "title": "每日公司速读（第 15 期）：星网锐捷（002396）",
+      "company": "星网锐捷",
+      "code": "002396",
+      "exchange": "SZ",
+      "date": "2026-12-29",
+      "url": "https://lovehin.github.io/company-daily/issue-015.html",
+      "markdown_url": "https://lovehin.github.io/company-daily/md/issue-015.md",
+      "summary": "这是一家给云厂商、运营商和政企客户造网络交换机、网络终端和光接入设备的福建省国资控股公司，靠把交换芯片、光模块、内存组装成整机卖出去赚\"组装+集成\"的差价；钱主要来自互联网大厂数据中心的建设预…《每日公司速读》第 15 期：读懂星网锐捷的赚钱方式、财务与估值。",
+      "reading_minutes": 15,
+      "keywords": "星网锐捷,002396,星网锐捷公司分析,星网锐捷财报,星网锐捷估值,A股,上市公司,公司速读,基本面分析"
+    },
     {
       "number": 14,
       "title": "每日公司速读（第 14 期）：格尔软件（603232）",
