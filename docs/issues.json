@@ -3,8 +3,21 @@
   "url": "https://lovehin.github.io/company-daily/",
   "description": "每日公司速读：每天 20 点更新的 A 股公司速读日报。用普通人听得懂的话，讲清一家公司靠什么赚钱、最怕什么、值多少钱，附数据与公告来源。",
   "language": "zh-CN",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "issues": [
+    {
+      "number": 16,
+      "title": "每日公司速读（第 16 期）：龙蟠科技（603906）",
+      "company": "龙蟠科技",
+      "code": "603906",
+      "exchange": "SH",
+      "date": "2026-12-30",
+      "url": "https://lovehin.github.io/company-daily/issue-016.html",
+      "markdown_url": "https://lovehin.github.io/company-daily/md/issue-016.md",
+      "summary": "这是一家给宁德时代、LG 新能源等电池厂做磷酸铁锂正极粉体的民营公司，靠买碳酸锂和磷酸铁、磨成粉、赚每吨几千元加工费赚钱；钱主要来自电池厂的采购预算，最值钱的一样东西是它在印尼的那座工厂。《每日公司速读》第 16 期：读懂龙蟠科技的赚钱方式、财务与估值。",
+      "reading_minutes": 20,
+      "keywords": "龙蟠科技,603906,龙蟠科技公司分析,龙蟠科技财报,龙蟠科技估值,A股,上市公司,公司速读,基本面分析"
+    },
     {
       "number": 15,
       "title": "每日公司速读（第 15 期）：星网锐捷（002396）",

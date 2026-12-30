@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>https://lovehin.github.io/company-daily/</loc><lastmod>2026-12-29</lastmod><changefreq>daily</changefreq><priority>1.0</priority><image:image><image:loc>https://lovehin.github.io/company-daily/og/site.jpg</image:loc><image:title>每日公司速读</image:title></image:image></url>
+  <url><loc>https://lovehin.github.io/company-daily/</loc><lastmod>2026-12-30</lastmod><changefreq>daily</changefreq><priority>1.0</priority><image:image><image:loc>https://lovehin.github.io/company-daily/og/site.jpg</image:loc><image:title>每日公司速读</image:title></image:image></url>
   <url><loc>https://lovehin.github.io/company-daily/about.html</loc><lastmod>2026-12-28</lastmod><priority>0.6</priority></url>
+  <url>
+    <loc>https://lovehin.github.io/company-daily/issue-016.html</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://lovehin.github.io/company-daily/og/issue-016.jpg</image:loc><image:title>每日公司速读（第 16 期）：龙蟠科技（603906）</image:title></image:image>
+  </url>
   <url>
     <loc>https://lovehin.github.io/company-daily/issue-015.html</loc>
     <lastmod>2026-12-29</lastmod>
