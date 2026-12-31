@@ -3,8 +3,21 @@
   "url": "https://lovehin.github.io/company-daily/",
   "description": "每日公司速读：每天 20 点更新的 A 股公司速读日报。用普通人听得懂的话，讲清一家公司靠什么赚钱、最怕什么、值多少钱，附数据与公告来源。",
   "language": "zh-CN",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "issues": [
+    {
+      "number": 17,
+      "title": "每日公司速读（第 17 期）：洛阳钼业（603993）",
+      "company": "洛阳钼业",
+      "code": "603993",
+      "exchange": "SH",
+      "date": "2026-12-31",
+      "url": "https://lovehin.github.io/company-daily/issue-017.html",
+      "markdown_url": "https://lovehin.github.io/company-daily/md/issue-017.md",
+      "summary": "这是一家给全世界电网、新能源车和电池厂提供铜、钴、钼钨的民营矿业公司，靠刚果（金）两座世界级矿山挖矿卖金属赚钱；钱来自全球金属采购预算，最值钱的东西是地底下那两条无法复制的矿脉。《每日公司速读》第 17 期：读懂洛阳钼业的赚钱方式、财务与估值。",
+      "reading_minutes": 21,
+      "keywords": "洛阳钼业,603993,洛阳钼业公司分析,洛阳钼业财报,洛阳钼业估值,A股,上市公司,公司速读,基本面分析"
+    },
     {
       "number": 16,
       "title": "每日公司速读（第 16 期）：龙蟠科技（603906）",
